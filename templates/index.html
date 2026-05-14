@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ResumeIQ — AI Resume Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+    <!-- ── Animated background ── -->
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+        <div class="logo">
+            <span class="logo-icon">◈</span>
+            <span class="logo-text">Resume<span class="accent">IQ</span></span>
+        </div>
+        <nav class="header-meta">
+            <span class="badge">AI-Powered</span>
+            <span class="badge badge-outline">v2.0</span>
+        </nav>
+    </header>
+
+    <!-- ── Hero ── -->
+    <section class="hero">
+        <p class="hero-eyebrow">Intelligent Career Intelligence</p>
+        <h1 class="hero-title">Analyse Your Resume<br /><em>Against Any Role</em></h1>
+        <p class="hero-sub">Upload your PDF, paste the job description, and get a detailed skill-gap analysis in
+            seconds.</p>
+    </section>
+
+    <!-- ── Upload Form ── -->
+    <main class="main-content">
+        <form id="analyseForm" enctype="multipart/form-data">
+
+            <div class="form-grid">
+
+                <!-- Left: resume inputs -->
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <span class="card-icon">📄</span>
+                        <div>
+                            <h2 class="card-title">Your Resume</h2>
+                            <p class="card-desc">Upload PDF or paste plain text</p>
+                        </div>
+                    </div>
+
+                    <!-- Drop zone -->
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="resumeFile" name="resume_pdf" accept=".pdf" hidden />
+                        <div class="drop-icon">⬆</div>
+                        <p class="drop-title">Drop your PDF here</p>
+                        <p class="drop-sub">or <button type="button" class="link-btn"
+                                onclick="document.getElementById('resumeFile').click()">browse files</button></p>
+                        <p class="drop-hint" id="fileLabel">PDF up to 10 MB</p>
+                    </div>
+
+                    <div class="divider-row"><span>or paste text</span></div>
+
+                    <textarea id="resumeText" name="resume_text" class="textarea" placeholder="Paste your resume content here…
+e.g. Skills: Python, Flask, SQL, Machine Learning…" rows="6"></textarea>
+                </div>
+
+                <!-- Right: job description -->
+                <div class="card jd-card">
+                    <div class="card-header">
+                        <span class="card-icon">💼</span>
+                        <div>
+                            <h2 class="card-title">Job Description</h2>
+                            <p class="card-desc">Paste the full JD for targeted analysis</p>
+                        </div>
+                    </div>
+                    <textarea id="jobDesc" name="job_description" class="textarea jd-textarea" placeholder="Paste the job description here…
+e.g. We are looking for a Python developer with experience in Flask, SQL, Docker, and Machine Learning…"
+                        rows="14"></textarea>
+                    <p class="jd-hint">💡 Leave blank to analyse against all industry skills</p>
+                </div>
+            </div>
+
+            <div class="submit-row">
+                <button type="submit" class="btn-analyse" id="analyseBtn">
+                    <span class="btn-text">Analyse Resume</span>
+                    <span class="btn-icon">→</span>
+                </button>
+                <div class="spinner hidden" id="spinner">
+                    <div class="spin-ring"></div>
+                    <span>Analysing…</span>
+                </div>
+            </div>
+
+            <div class="error-box hidden" id="errorBox"></div>
+        </form>
+
+        <!-- ── Results Dashboard ── -->
+        <section class="results hidden" id="results">
+
+            <!-- Score row -->
+            <div class="results-header">
+                <h2 class="results-title">Analysis Report</h2>
+                <div class="score-chip" id="scoreChip">
+                    <span class="score-num" id="scoreNum">0</span>
+                    <span class="score-label">% Match</span>
+                </div>
+            </div>
+
+            <!-- Stats strip -->
+            <div class="stats-strip">
+                <div class="stat-pill">
+                    <span class="stat-num" id="statResume">—</span>
+                    <span class="stat-label">Resume Skills</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-num" id="statJD">—</span>
+                    <span class="stat-label">JD Skills</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-num" id="statMatched">—</span>
+                    <span class="stat-label">Matched</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-num" id="statMissing">—</span>
+                    <span class="stat-label">Missing</span>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="progress-section card">
+                <div class="progress-header">
+                    <span>Skill Match Score</span>
+                    <span class="progress-pct" id="progressPct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-labels">
+                    <span>Needs Work</span><span>Good</span><span>Excellent</span>
+                </div>
+            </div>
+
+            <!-- 3-col grid -->
+            <div class="results-grid">
+
+                <!-- Matched skills -->
+                <div class="card result-card">
+                    <h3 class="rcard-title"><span class="rcard-dot dot-green"></span>Matched Skills</h3>
+                    <div class="skill-cloud" id="matchedCloud"></div>
+                </div>
+
+                <!-- Missing skills -->
+                <div class="card result-card">
+                    <h3 class="rcard-title"><span class="rcard-dot dot-red"></span>Missing Skills</h3>
+                    <div class="skill-cloud" id="missingCloud"></div>
+                </div>
+
+                <!-- Strength areas -->
+                <div class="card result-card">
+                    <h3 class="rcard-title"><span class="rcard-dot dot-blue"></span>Strength Areas</h3>
+                    <div id="strengthList"></div>
+                </div>
+
+            </div>
+
+            <!-- Suggestions -->
+            <div class="card suggestions-card">
+                <h3 class="rcard-title"><span class="rcard-dot dot-amber"></span>Suggested Improvements</h3>
+                <ul class="suggestions-list" id="suggestionsList"></ul>
+            </div>
+
+            <!-- Category breakdown -->
+            <div class="card cat-card">
+                <h3 class="rcard-title"><span class="rcard-dot dot-purple"></span>Skills by Category</h3>
+                <div class="cat-grid" id="catGrid"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>ResumeIQ © 2025 — Built with Flask + PyPDF + NLP Keyword Matching</span>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
