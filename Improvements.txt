@@ -1,0 +1,76 @@
+ResumeIQ — V1 vs V2 Comparison & Future Roadmap
+==================================================
+Last updated: 2026-07-05
+
+
+V1 vs V2 COMPARISON
+--------------------
+
+Aspect                      | V1                  | V2
+-----------------------------|---------------------|--------------------------
+Project structure            | Folder organization | Modular architecture
+Resume parsing                | Basic parser         | Layout-aware parser
+ATS scoring                    | Logic used            | Improved scoring approach
+AI integration                  | None / limited          | Ollama-based analysis
+Skill extraction                  | Regex/keywords            | Hybrid extraction
+Job description matching           | Basic                       | AI-assisted
+Code quality                         | Maintainability               | Separation of concerns
+Scalability                            | Limited                         | Easier to extend
+Deployment readiness                     | Basic                             | Production-oriented
+
+
+FUTURE IMPROVEMENTS ROADMAP
+-----------------------------
+Not yet built — planned for a future version. Marked [ ] to track progress
+as each one is implemented; check them off as they land.
+
+[ ] User authentication
+    Note: backend/routes/auth.py already exists as a scaffolded blueprint
+    (/login, /logout) that currently just returns static JSON messages.
+    Real implementation would need session/token handling, a user model,
+    and password storage — none of that exists yet.
+
+[ ] Resume history
+    Requires persistent storage (currently the app is stateless — each
+    analysis is a single request/response with no database). Needs a
+    user-linked store of past uploads/results.
+
+[ ] Dashboard
+    Note: a results dashboard already exists per-analysis (view-dashboard
+    in index.html). If this means something broader — e.g. a landing page
+    showing history/trends across multiple past analyses — that depends
+    on "Resume history" being built first.
+
+[ ] Multiple job comparisons
+    Compare one resume against several JDs at once and show a ranked
+    comparison, rather than one JD per analysis run as it works today.
+
+[ ] Downloadable PDF reports
+    Export the dashboard results (scores, ATS issues, rewrites, narrative)
+    as a shareable/printable PDF instead of only viewing in-browser.
+
+[ ] Responsive UI
+    Confirm/adapt the current dark-theme dashboard and multi-view flow for
+    mobile and tablet breakpoints — not yet verified below desktop width.
+
+[ ] Production deployment
+    Move off Flask's built-in dev server (currently used via app.run()).
+    Needs a production WSGI server (e.g. Gunicorn), proper environment
+    config, and a real SECRET_KEY (currently a hardcoded dev fallback in
+    backend/app.py).
+
+[ ] Custom domain
+    Depends on "Production deployment" being done first — hosting +
+    DNS/domain setup, not a code change.
+
+
+NOTE ON SEQUENCING
+--------------------
+Some of these depend on each other and are worth doing in this rough order:
+  1. User authentication  (needed before per-user data makes sense)
+  2. Resume history         (needs auth + a database)
+  3. Multiple job comparisons / Downloadable PDF reports  (build on top of
+     history + existing analysis pipeline)
+  4. Responsive UI           (can be done anytime, independent of the above)
+  5. Production deployment  (do once the app is otherwise feature-complete)
+  6. Custom domain            (last step, purely infra/DNS)

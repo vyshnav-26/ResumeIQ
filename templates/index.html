@@ -10,6 +10,8 @@
         href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/style.css" />
+    <!-- Chart.js CDN for visualisations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -22,7 +24,7 @@
 
     <!-- ── Header ── -->
     <header class="site-header">
-        <div class="logo">
+        <div class="logo" id="headerLogo">
             <span class="logo-icon">◈</span>
             <span class="logo-text">Resume<span class="accent">IQ</span></span>
         </div>
@@ -32,162 +34,304 @@
         </nav>
     </header>
 
-    <!-- ── Hero ── -->
-    <section class="hero">
-        <p class="hero-eyebrow">Intelligent Career Intelligence</p>
-        <h1 class="hero-title">Analyse Your Resume<br /><em>Against Any Role</em></h1>
-        <p class="hero-sub">Upload your PDF, paste the job description, and get a detailed skill-gap analysis in
-            seconds.</p>
-    </section>
-
-    <!-- ── Upload Form ── -->
     <main class="main-content">
-        <form id="analyseForm" enctype="multipart/form-data">
-
-            <div class="form-grid">
-
-                <!-- Left: resume inputs -->
-                <div class="card upload-card">
-                    <div class="card-header">
-                        <span class="card-icon">📄</span>
-                        <div>
-                            <h2 class="card-title">Your Resume</h2>
-                            <p class="card-desc">Upload PDF or paste plain text</p>
-                        </div>
-                    </div>
-
-                    <!-- Drop zone -->
-                    <div class="drop-zone" id="dropZone">
-                        <input type="file" id="resumeFile" name="resume_pdf" accept=".pdf" hidden />
-                        <div class="drop-icon">⬆</div>
-                        <p class="drop-title">Drop your PDF here</p>
-                        <p class="drop-sub">or <button type="button" class="link-btn"
-                                onclick="document.getElementById('resumeFile').click()">browse files</button></p>
-                        <p class="drop-hint" id="fileLabel">PDF up to 10 MB</p>
-                    </div>
-
-                    <div class="divider-row"><span>or paste text</span></div>
-
-                    <textarea id="resumeText" name="resume_text" class="textarea" placeholder="Paste your resume content here…
-e.g. Skills: Python, Flask, SQL, Machine Learning…" rows="6"></textarea>
+        
+        <!-- ── VIEW 1: LANDING SCREEN ── -->
+        <section id="view-landing" class="view-panel">
+            <div class="hero">
+                <p class="hero-eyebrow">Intelligent Career Intelligence</p>
+                <h1 class="hero-title">Analyse Your Resume<br /><em>Against Any Role</em></h1>
+                <p class="hero-sub">Get direct, high-impact feedback, ATS parsing diagnostics, and custom rewrites powered by local AI analysis.</p>
+                <div class="cta-row">
+                    <button type="button" class="btn-primary" id="btnGoToUpload">
+                        <span>Start Analysis</span>
+                        <span class="btn-icon">→</span>
+                    </button>
                 </div>
+            </div>
+        </section>
 
-                <!-- Right: job description -->
-                <div class="card jd-card">
-                    <div class="card-header">
-                        <span class="card-icon">💼</span>
-                        <div>
-                            <h2 class="card-title">Job Description</h2>
-                            <p class="card-desc">Paste the full JD for targeted analysis</p>
+        <!-- ── VIEW 2: UPLOAD & INPUT SCREEN ── -->
+        <section id="view-upload" class="view-panel hidden">
+            <div class="section-nav">
+                <button type="button" class="back-link" id="btnBackToLanding">← Back</button>
+            </div>
+            
+            <form id="analyseForm" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <!-- Left: resume inputs -->
+                    <div class="card upload-card">
+                        <div class="card-header">
+                            <span class="card-icon">📄</span>
+                            <div>
+                                <h2 class="card-title">Your Resume</h2>
+                                <p class="card-desc">Upload PDF or paste plain text</p>
+                            </div>
                         </div>
+
+                        <!-- Drop zone -->
+                        <div class="drop-zone" id="dropZone">
+                            <input type="file" id="resumeFile" name="resume_pdf" accept=".pdf" hidden />
+                            <div class="drop-icon">⬆</div>
+                            <p class="drop-title">Drop your PDF here</p>
+                            <p class="drop-sub">or <button type="button" class="link-btn" id="browseBtn">browse files</button></p>
+                            <p class="drop-hint" id="fileLabel">PDF up to 15 MB</p>
+                        </div>
+
+                        <div class="divider-row"><span>or paste text</span></div>
+
+                        <textarea id="resumeText" name="resume_text" class="textarea" placeholder="Paste your resume content here…
+e.g. Experience: Software Engineer at TechCorp (2022-Present)..." rows="6"></textarea>
                     </div>
-                    <textarea id="jobDesc" name="job_description" class="textarea jd-textarea" placeholder="Paste the job description here…
+
+                    <!-- Right: job description -->
+                    <div class="card jd-card">
+                        <div class="card-header">
+                            <span class="card-icon">💼</span>
+                            <div>
+                                <h2 class="card-title">Job Description</h2>
+                                <p class="card-desc">Paste the full JD for targeted analysis</p>
+                            </div>
+                        </div>
+                        <textarea id="jobDesc" name="job_description" class="textarea jd-textarea" placeholder="Paste the job description here…
 e.g. We are looking for a Python developer with experience in Flask, SQL, Docker, and Machine Learning…"
-                        rows="14"></textarea>
-                    <p class="jd-hint">💡 Leave blank to analyse against all industry skills</p>
+                            rows="14"></textarea>
+                        <p class="jd-hint">💡 Leave blank to analyse against all industry skills</p>
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <button type="submit" class="btn-analyse" id="analyseBtn">
+                        <span class="btn-text">Analyse Resume</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+
+                <div class="error-box hidden" id="errorBox"></div>
+            </form>
+        </section>
+
+        <!-- ── VIEW 3: LOADING SCREEN ── -->
+        <section id="view-loading" class="view-panel hidden">
+            <div class="loading-container">
+                <div class="loading-orb">
+                    <div class="spinner-ring"></div>
+                    <div class="inner-orb">◈</div>
+                </div>
+                <h2 class="loading-title">Analyzing Resume</h2>
+                <p class="loading-subtitle">Computing profile matching against requirements...</p>
+                
+                <!-- Progressive Steps -->
+                <div class="loading-steps">
+                    <div class="step-item" id="step-parse">
+                        <span class="step-status-icon">○</span>
+                        <span class="step-text">Reading resume structure & text...</span>
+                    </div>
+                    <div class="step-item" id="step-ats">
+                        <span class="step-status-icon">○</span>
+                        <span class="step-text">Checking ATS parsing compatibility...</span>
+                    </div>
+                    <div class="step-item" id="step-skills">
+                        <span class="step-status-icon">○</span>
+                        <span class="step-text">Comparing skills to job description...</span>
+                    </div>
+                    <div class="step-item" id="step-quality">
+                        <span class="step-status-icon">○</span>
+                        <span class="step-text">Evaluating content quality & active verbs...</span>
+                    </div>
+                    <div class="step-item" id="step-brief">
+                        <span class="step-status-icon">○</span>
+                        <span class="step-text">Generating recruiter briefing...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── VIEW 4: RESULTS DASHBOARD ── -->
+        <section id="view-dashboard" class="view-panel hidden">
+            <div class="section-nav">
+                <button type="button" class="back-link" id="btnBackToUpload">← Analyse Another Resume</button>
+            </div>
+
+            <!-- Dashboard Title / Header -->
+            <div class="dashboard-header card">
+                <div class="dh-profile">
+                    <div class="profile-avatar">◈</div>
+                    <div>
+                        <h2 class="dh-title">ResumeIQ Match Report</h2>
+                        <p class="dh-meta">Estimated Seniority: <span class="accent-text" id="lblSeniority">Mid</span> · Status: <span class="badge" id="lblFallback">Local AI</span></p>
+                    </div>
+                </div>
+                <div class="dh-overall-score">
+                    <div class="overall-circle-container">
+                        <svg class="progress-ring" width="100" height="100">
+                            <circle class="progress-ring__background" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
+                            <circle class="progress-ring__circle" id="overallRing" stroke="var(--accent)" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
+                        </svg>
+                        <div class="overall-score-value">
+                            <span class="os-num" id="lblOverallScore">0</span>
+                            <span class="os-label">Ready</span>
+                        </div>
+                    </div>
+                    <div class="overall-label-box">
+                        <span class="ol-title">Hiring Readiness</span>
+                        <span class="ol-sub">Composite score</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="submit-row">
-                <button type="submit" class="btn-analyse" id="analyseBtn">
-                    <span class="btn-text">Analyse Resume</span>
-                    <span class="btn-icon">→</span>
-                </button>
-                <div class="spinner hidden" id="spinner">
-                    <div class="spin-ring"></div>
-                    <span>Analysing…</span>
+            <!-- Scores Grid (Radar & Subscores Gauges) -->
+            <div class="scores-grid">
+                <!-- Radar Chart Card -->
+                <div class="card chart-card radar-card">
+                    <h3 class="chart-title">Skill Category Coverage</h3>
+                    <p class="chart-desc">Skill matches across core taxonomies</p>
+                    <div class="canvas-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Subscores Card -->
+                <div class="card subscores-card">
+                    <h3 class="chart-title">Core Performance Indicators</h3>
+                    <p class="chart-desc">Individual dimensions of your resume</p>
+                    
+                    <div class="gauges-flex">
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeSkills"></canvas>
+                                <span class="gauge-val" id="valSkills">0%</span>
+                            </div>
+                            <span class="gauge-label">Skills Match</span>
+                        </div>
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeAts"></canvas>
+                                <span class="gauge-val" id="valAts">0%</span>
+                            </div>
+                            <span class="gauge-label">ATS Score</span>
+                        </div>
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeQuality"></canvas>
+                                <span class="gauge-val" id="valQuality">0%</span>
+                            </div>
+                            <span class="gauge-label">Resume Quality</span>
+                        </div>
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeExperience"></canvas>
+                                <span class="gauge-val" id="valExperience">0%</span>
+                            </div>
+                            <span class="gauge-label">Experience</span>
+                        </div>
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeEducation"></canvas>
+                                <span class="gauge-val" id="valEducation">0%</span>
+                            </div>
+                            <span class="gauge-label">Education</span>
+                        </div>
+                        <div class="gauge-item">
+                            <div class="gauge-canvas-box">
+                                <canvas id="gaugeProjects"></canvas>
+                                <span class="gauge-val" id="valProjects">0%</span>
+                            </div>
+                            <span class="gauge-label">Projects</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="error-box hidden" id="errorBox"></div>
-        </form>
-
-        <!-- ── Results Dashboard ── -->
-        <section class="results hidden" id="results">
-
-            <!-- Score row -->
-            <div class="results-header">
-                <h2 class="results-title">Analysis Report</h2>
-                <div class="score-chip" id="scoreChip">
-                    <span class="score-num" id="scoreNum">0</span>
-                    <span class="score-label">% Match</span>
-                </div>
+            <!-- Narrative briefing from Recruiter -->
+            <div class="card narrative-card">
+                <h3 class="rcard-title"><span class="rcard-dot dot-blue"></span>Recruiter's Briefing</h3>
+                <p id="txtNarrative" class="narrative-text">Evaluating resume content...</p>
             </div>
 
-            <!-- Stats strip -->
-            <div class="stats-strip">
-                <div class="stat-pill">
-                    <span class="stat-num" id="statResume">—</span>
-                    <span class="stat-label">Resume Skills</span>
-                </div>
-                <div class="stat-pill">
-                    <span class="stat-num" id="statJD">—</span>
-                    <span class="stat-label">JD Skills</span>
-                </div>
-                <div class="stat-pill">
-                    <span class="stat-num" id="statMatched">—</span>
-                    <span class="stat-label">Matched</span>
-                </div>
-                <div class="stat-pill">
-                    <span class="stat-num" id="statMissing">—</span>
-                    <span class="stat-label">Missing</span>
-                </div>
-            </div>
+            <!-- Two Column Detail Grid -->
+            <div class="detail-columns-grid">
+                
+                <!-- Left: Skill gap details -->
+                <div class="details-left-col">
+                    <!-- Matched skills with reasons -->
+                    <div class="card result-card">
+                        <h3 class="rcard-title"><span class="rcard-dot dot-green"></span>Matched Competencies</h3>
+                        <div class="reasons-list" id="matchedSkillsList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
 
-            <!-- Progress bar -->
-            <div class="progress-section card">
-                <div class="progress-header">
-                    <span>Skill Match Score</span>
-                    <span class="progress-pct" id="progressPct">0%</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
-                <div class="progress-labels">
-                    <span>Needs Work</span><span>Good</span><span>Excellent</span>
-                </div>
-            </div>
-
-            <!-- 3-col grid -->
-            <div class="results-grid">
-
-                <!-- Matched skills -->
-                <div class="card result-card">
-                    <h3 class="rcard-title"><span class="rcard-dot dot-green"></span>Matched Skills</h3>
-                    <div class="skill-cloud" id="matchedCloud"></div>
+                    <!-- Missing skills with why it matters -->
+                    <div class="card result-card">
+                        <h3 class="rcard-title"><span class="rcard-dot dot-red"></span>Missing/Weak Competencies</h3>
+                        <div class="reasons-list" id="missingSkillsList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Missing skills -->
-                <div class="card result-card">
-                    <h3 class="rcard-title"><span class="rcard-dot dot-red"></span>Missing Skills</h3>
-                    <div class="skill-cloud" id="missingCloud"></div>
+                <!-- Right: ATS Structural flaws & Content quality rewrites -->
+                <div class="details-right-col">
+                    <!-- ATS Issues Card -->
+                    <div class="card result-card">
+                        <h3 class="rcard-title"><span class="rcard-dot dot-purple"></span>ATS Parseability Report</h3>
+                        <div id="atsIssuesList" class="ats-issues-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Writing quality & Bullet Suggestions -->
+                    <div class="card result-card">
+                        <h3 class="rcard-title"><span class="rcard-dot dot-amber"></span>Content Quality & Suggestions</h3>
+                        
+                        <!-- General Feedback section -->
+                        <div class="quality-checks-summary">
+                            <div class="qc-item" id="qcSummary">
+                                <div class="qc-header">
+                                    <span class="qc-name">Summary & Profile Focus</span>
+                                    <span class="qc-badge">Checking</span>
+                                </div>
+                                <p class="qc-feedback">Analyzing profile...</p>
+                            </div>
+                            <div class="qc-item" id="qcEducation">
+                                <div class="qc-header">
+                                    <span class="qc-name">Education Placement</span>
+                                    <span class="qc-badge">Checking</span>
+                                </div>
+                                <p class="qc-feedback">Analyzing section...</p>
+                            </div>
+                            <div class="qc-item" id="qcWhitespace">
+                                <div class="qc-header">
+                                    <span class="qc-name">Density & Whitespace</span>
+                                    <span class="qc-badge">Checking</span>
+                                </div>
+                                <p class="qc-feedback">Analyzing whitespace...</p>
+                            </div>
+                            <div class="qc-item" id="qcVerbs">
+                                <div class="qc-header">
+                                    <span class="qc-name">Action Verb Variety</span>
+                                    <span class="qc-badge">Checking</span>
+                                </div>
+                                <p class="qc-feedback">Analyzing verbs...</p>
+                            </div>
+                        </div>
+
+                        <!-- Bullet Rewrites list -->
+                        <h4 class="rewrites-subtitle">Action-Oriented Bullet Rewrites</h4>
+                        <div class="rewrites-container" id="bulletRewritesList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
                 </div>
-
-                <!-- Strength areas -->
-                <div class="card result-card">
-                    <h3 class="rcard-title"><span class="rcard-dot dot-blue"></span>Strength Areas</h3>
-                    <div id="strengthList"></div>
-                </div>
-
-            </div>
-
-            <!-- Suggestions -->
-            <div class="card suggestions-card">
-                <h3 class="rcard-title"><span class="rcard-dot dot-amber"></span>Suggested Improvements</h3>
-                <ul class="suggestions-list" id="suggestionsList"></ul>
-            </div>
-
-            <!-- Category breakdown -->
-            <div class="card cat-card">
-                <h3 class="rcard-title"><span class="rcard-dot dot-purple"></span>Skills by Category</h3>
-                <div class="cat-grid" id="catGrid"></div>
             </div>
 
         </section>
+
     </main>
 
     <footer class="site-footer">
-        <span>ResumeIQ © 2025 — Built with Flask + PyPDF + NLP Keyword Matching</span>
+        <span>ResumeIQ © 2026 — Rebuilt with Local Ollama Llama3.1 Analysis & Structural PDF Checks</span>
     </footer>
 
     <script src="/static/js/main.js"></script>
